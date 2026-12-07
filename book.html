@@ -352,6 +352,85 @@
     .chip.warn { background: #FFF3E3; color: #A35A12; }
     .chip.muted { background: #F0EBE3; color: #6B7280; }
 
+    /* "Choose my own date": the card opens into a calendar (step 1, under the departures). */
+    .date-wrap { border-radius: 1rem; }
+    .date-wrap.open {
+      background: #FFFFFF; border: 1.5px solid #00A15C;
+      box-shadow: 0 0 0 4px rgba(0, 161, 92, 0.12), 0 26px 48px -30px rgba(10, 30, 74, 0.4);
+    }
+    .date-wrap.open > .choice { border-color: transparent; background: transparent; box-shadow: none; transform: none; }
+    .date-wrap.open > .choice:focus-visible { outline-offset: -3px; }
+    .dep-cal {
+      display: grid; gap: 1rem; padding: 0 1.1rem 1.1rem; border-top: 0;
+      animation: calIn 0.5s var(--ease-out-expo) both;
+    }
+    .dep-cal[hidden] { display: none; }
+    .dep-cal-inner { display: grid; gap: 1rem; border-top: 1px solid #F0EBE3; padding-top: 1rem; }
+    /* Calendar beside "Your date" where the form is wide enough; under it on phones and on 1024–1099px
+       screens (there the summary column leaves the form too narrow for comfortable day buttons). */
+    @media (min-width: 640px) { .dep-cal-inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.1rem; align-items: stretch; } }
+    @media (min-width: 1024px) and (max-width: 1099px) { .dep-cal-inner { grid-template-columns: minmax(0, 1fr); } }
+    @keyframes calIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; }
+    .cal-month { font-family: 'Montserrat', sans-serif; font-weight: 800; color: #0A1E4A; font-size: 1rem; letter-spacing: -0.02em; }
+    .cal-nav {
+      width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 1.5px solid #E7E1D7; background: #FAF7F2; color: #0A1E4A; cursor: pointer;
+      transition: transform 0.3s var(--spring), border-color 0.3s var(--smooth), background-color 0.3s var(--smooth);
+    }
+    .cal-nav:hover:not(:disabled) { border-color: #00A15C; background: #FFFFFF; transform: translateY(-1px); }
+    .cal-nav:active:not(:disabled) { transform: scale(0.94); }
+    .cal-nav:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; }
+    .cal-nav:disabled { opacity: 0.35; cursor: default; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.2rem; }
+    .cal-grid.slide-next { animation: calSlideNext 0.4s var(--ease-out-expo) both; }
+    .cal-grid.slide-prev { animation: calSlidePrev 0.4s var(--ease-out-expo) both; }
+    @keyframes calSlideNext { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+    @keyframes calSlidePrev { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+    .cal-wd { text-align: center; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9AA0A8; padding: 0.2rem 0 0.35rem; }
+    .cal-day {
+      position: relative; width: 100%; max-width: 46px; aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 50%; border: 0;
+      display: flex; align-items: center; justify-content: center; background: transparent; cursor: pointer;
+      font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.9rem; color: #0A1E4A; font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.25s var(--spring), background-color 0.25s var(--smooth), color 0.25s var(--smooth);
+    }
+    .cal-day:hover:not(:disabled):not([aria-pressed="true"]) { background: #E4F4EC; transform: scale(1.06); }
+    .cal-day:active:not(:disabled) { transform: scale(0.92); }
+    .cal-day:focus-visible { outline: 2px solid #00A15C; outline-offset: 1px; }
+    .cal-day:disabled { color: #CFC9BE; cursor: default; font-weight: 600; }
+    .cal-day.today { box-shadow: inset 0 0 0 1.5px rgba(10, 30, 74, 0.22); }
+    .cal-day.has-dep::after {
+      content: ''; position: absolute; left: 50%; bottom: 14%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #00A15C;
+    }
+    .cal-day[aria-pressed="true"] {
+      background: linear-gradient(135deg, #00A15C 0%, #007A46 100%); color: #FFFFFF;
+      box-shadow: 0 10px 20px -10px rgba(0, 161, 92, 0.85); animation: calPick 0.4s var(--spring);
+    }
+    .cal-day[aria-pressed="true"]::after { background: #FFFFFF; }
+    @keyframes calPick { from { transform: scale(0.8); } to { transform: scale(1); } }
+    .cal-side {
+      display: flex; flex-direction: column; gap: 0.75rem; border-radius: 0.9rem; padding: 1rem 1.05rem;
+      background: radial-gradient(120% 90% at 100% 0%, rgba(0, 161, 92, 0.1), transparent 60%), linear-gradient(160deg, #F4FAF6 0%, #FAF7F2 100%);
+      border: 1px solid #E3EFE7;
+    }
+    .cal-kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #007A46; }
+    .cal-big { font-family: 'Montserrat', sans-serif; font-weight: 800; color: #0A1E4A; font-size: 1.45rem; letter-spacing: -0.03em; line-height: 1.1; }
+    .cal-big small { display: block; margin-top: 0.3rem; font-family: 'Manrope', sans-serif; font-size: 0.82rem; font-weight: 600; color: #6B7280; letter-spacing: 0; }
+    .cal-big.empty { font-size: 1.1rem; }
+    .cal-text { color: #4A4A4A; font-size: 0.86rem; line-height: 1.55; }
+    .cal-text b { color: #0A1E4A; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: auto; padding-top: 0.25rem; font-size: 0.76rem; color: #6B7280; font-weight: 600; }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .cal-legend i { width: 7px; height: 7px; border-radius: 50%; background: #00A15C; display: inline-block; }
+    .cal-legend i.ring { width: 12px; height: 12px; background: transparent; box-shadow: inset 0 0 0 1.5px rgba(10, 30, 74, 0.3); }
+    @media (max-width: 640px) {
+      .dep-cal { padding: 0 0.8rem 0.9rem; }
+      .cal-side { padding: 0.9rem; }
+      .cal-big { font-size: 1.25rem; }
+    }
+    @media (max-width: 360px) { .dep-cal { padding: 0 0.5rem 0.8rem; } .cal-grid { gap: 0.1rem; } }
+
     .summary-card {
       background: linear-gradient(160deg, #0A1E4A 0%, #04102E 70%, #06482B 130%); color: #FFFFFF;
       border-radius: 1.5rem; padding: 1.75rem 1.6rem; position: relative; overflow: hidden;
@@ -1384,6 +1463,9 @@
       receiverDelivery: false,   // out of the UK: deliver to the receiver's door (route has a delivery fee)
       pack: { barrel: false, box: false },   // UK → Gambia / Guinea: wants to buy a barrel and/or a box
       routes: [], schedule: [], photos: [], submitting: false,
+      wantDate: false,   // "Choose my own date" is chosen under "Which departure?"
+      prefDep: null,     // the day they'd like it to leave ('YYYY-MM-DD'), from the calendar
+      calMonth: null,    // the month the calendar shows ('YYYY-MM')
     };
 
     async function rpc(name, body = {}) {
@@ -1607,11 +1689,30 @@
       updateSummary();
     }
 
+    // ── Dates for the "Choose my own date" calendar (the visitor's own day, never UTC) ──
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const isoDay = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDay(d); };
+    /** Tomorrow up to a year ahead (the database keeps the same window). */
+    const calRange = () => { const t = isoDay(new Date()); return { today: t, min: addDays(t, 1), max: addDays(t, 365) }; };
+    // Departures on the chosen route that still take bookings; and the one leaving on a given day.
+    const routeDeps = () => (state.route ? state.schedule.filter((s) => s.route_code === state.route.code && canBook(s)) : []);
+    const depOn = (iso) => (iso && routeDeps().find((s) => s.departure_date === iso)) || null;
+    const unitWord = () => (state.route?.mode === 'sea' ? 'container' : state.route?.mode === 'air' ? 'flight' : 'departure');
+    /** The preferred day, only while "Choose my own date" is chosen and the day is still in range. */
+    const chosenPrefDep = () => {
+      const { min, max } = calRange();
+      return state.wantDate && state.prefDep && state.prefDep >= min && state.prefDep <= max ? state.prefDep : null;
+    };
+    const CAL_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>';
+
     function renderDepOptions() {
       if (!state.route) { $('depOptions').innerHTML = '<p class="text-sm text-charcoal-light">Choose a route to see departures.</p>'; return; }
-      const deps = state.schedule.filter((s) => s.route_code === state.route.code && canBook(s));
+      const deps = routeDeps();
+      // On "Choose my own date", a day with a departure on it books that departure (its price, and the team sees it on that flight).
+      if (state.wantDate) state.departure = depOn(chosenPrefDep());
       const opts = deps.map((s) => `
-        <button type="button" class="choice dep-option" role="radio" aria-checked="${state.departure && state.departure.id === s.id}" data-dep="${s.id}">
+        <button type="button" class="choice dep-option" role="radio" aria-checked="${!state.wantDate && !!state.departure && state.departure.id === s.id}" data-dep="${s.id}">
           <span class="ico">${ICONS[s.mode] || ICONS.air}</span>
           <span>
             <span class="title block">${s.mode === 'sea' ? 'Loading' : 'Departs'} ${fmtDate(s.departure_date, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
@@ -1622,21 +1723,175 @@
       // No dates on the website for this route yet: lead with what happens (they're put on the next one), not with what's missing.
       const kind = state.route.mode === 'sea' ? 'container' : state.route.mode === 'air' ? 'flight' : 'departure';
       const to = state.route.destination === 'United Kingdom' ? 'the UK' : state.route.destination;
+      const nextTitle = deps.length ? 'Not sure yet' : `Next available ${kind}`;
       opts.push(`
-        <button type="button" class="choice navy" role="radio" aria-checked="${!state.departure}" data-dep="">
+        <button type="button" class="choice navy" role="radio" aria-checked="${!state.wantDate && !state.departure}" data-dep="">
           <span class="ico">${deps.length
             ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>'
             : ICONS[state.route.mode] || ICONS.air}</span>
-          <span><span class="title block">${deps.length ? 'Not sure yet' : `Next available ${kind}`}</span>
+          <span><span class="title block">${nextTitle}</span>
           <span class="sub block">${deps.length ? "We'll put you on the best departure." : `Book now and we'll put you on the next ${kind}${to ? ' to ' + esc(to) : ''}, then confirm the date with you on WhatsApp.`}</span></span>
           <span class="tick">${ICONS.tick}</span>
         </button>`);
+      // Booking for later: the customer picks the day they'd like it to leave.
+      opts.push(`
+        <div class="date-wrap${state.wantDate ? ' open' : ''}" id="dateWrap">
+          <button type="button" class="choice" role="radio" aria-checked="${state.wantDate}" aria-expanded="${state.wantDate}" aria-controls="depCal" data-dep="date">
+            <span class="ico">${CAL_ICON}</span>
+            <span><span class="title block">Choose my own date</span>
+            <span class="sub block">Booking for later? Pick the day you'd like it to leave.</span></span>
+            <span class="tick">${ICONS.tick}</span>
+          </button>
+          <div class="dep-cal" id="depCal"${state.wantDate ? '' : ' hidden'}>
+            <div class="dep-cal-inner">
+              <div>
+                <div class="cal-head">
+                  <button type="button" class="cal-nav" id="calPrev" aria-label="Previous month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+                  <p class="cal-month" id="calMonth" aria-live="polite"></p>
+                  <button type="button" class="cal-nav" id="calNext" aria-label="Next month"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+                </div>
+                <div class="cal-grid" id="calGrid" role="group"></div>
+              </div>
+              <div class="cal-side" id="calSide" aria-live="polite"></div>
+            </div>
+            <div class="field-error-block hidden" id="dateError"><p class="form-error">Please pick a day on the calendar — or choose “${esc(nextTitle)}”.</p></div>
+          </div>
+        </div>`);
       $('depOptions').innerHTML = opts.join('');
-      document.querySelectorAll('[data-dep]').forEach((b) => b.addEventListener('click', () => {
-        state.departure = state.schedule.find((s) => s.id === b.dataset.dep) || null;
-        document.querySelectorAll('[data-dep]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
-        updateSummary();
-      }));
+      document.querySelectorAll('#depOptions [data-dep]').forEach((b) => b.addEventListener('click', () => pickDep(b.dataset.dep)));
+      $('calPrev').addEventListener('click', () => moveMonth(-1));
+      $('calNext').addEventListener('click', () => moveMonth(1));
+      $('calGrid').addEventListener('click', (e) => {
+        const day = e.target.closest('[data-day]');
+        if (day && !day.disabled) pickDay(day.dataset.day);
+      });
+      $('calGrid').addEventListener('keydown', calKeys);
+      if (state.wantDate) renderCalendar();
+    }
+
+    /** One of the departure choices: a departure's id, '' (next available / not sure) or 'date' (choose my own date). */
+    function pickDep(v) {
+      const opening = v === 'date' && !state.wantDate;
+      if (v === 'date') { state.wantDate = true; state.departure = depOn(chosenPrefDep()); }
+      else { state.wantDate = false; state.departure = state.schedule.find((s) => s.id === v) || null; }
+      document.querySelectorAll('#depOptions [data-dep]').forEach((x) => {
+        const d = x.dataset.dep;
+        x.setAttribute('aria-checked', String(d === 'date' ? state.wantDate : !state.wantDate && (d ? state.departure?.id === d : !state.departure)));
+      });
+      $('dateWrap').classList.toggle('open', state.wantDate);
+      $('dateWrap').querySelector('[data-dep="date"]').setAttribute('aria-expanded', String(state.wantDate));
+      $('depCal').hidden = !state.wantDate;
+      if (!state.wantDate) $('dateError').classList.add('hidden');
+      if (opening) {
+        renderCalendar();
+        // Bring the whole calendar into view (phones), without pushing the card under the header.
+        requestAnimationFrame(() => {
+          const r = $('depCal').getBoundingClientRect(), top = $('dateWrap').getBoundingClientRect().top;
+          const over = r.bottom - (window.innerHeight - 16);
+          if (over > 0) window.scrollBy({ top: Math.min(over, top - headerGap()), behavior: 'smooth' });
+        });
+      }
+      updateSummary();
+    }
+
+    function pickDay(iso) {
+      state.prefDep = iso;
+      state.departure = depOn(iso);
+      $('dateError').classList.add('hidden');
+      renderCalendar();
+      $('calGrid').querySelector(`[data-day="${iso}"]`)?.focus({ preventScroll: true });
+      updateSummary();
+    }
+
+    function moveMonth(step, focusDay) {
+      const [y, m] = state.calMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + step, 1, 12);
+      state.calMonth = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+      renderCalendar(step, focusDay);
+    }
+
+    // Arrow keys move a day / a week, Page Up / Page Down a month; Enter or Space picks the day (it's a button).
+    function calKeys(e) {
+      const cur = e.target.closest('[data-day]');
+      if (!cur) return;
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      const months = { PageUp: -1, PageDown: 1 }[e.key];
+      if (!step && !months) return;
+      e.preventDefault();
+      const { min, max } = calRange();
+      let to = cur.dataset.day;
+      if (step) to = addDays(to, step);
+      else { const d = new Date(to + 'T12:00:00'); d.setMonth(d.getMonth() + months); to = isoDay(d); }
+      to = to < min ? min : to > max ? max : to;
+      const month = to.slice(0, 7);
+      if (month !== state.calMonth) { state.calMonth = month; renderCalendar(month > cur.dataset.day.slice(0, 7) ? 1 : -1, to); }
+      else { cur.tabIndex = -1; const next = $('calGrid').querySelector(`[data-day="${to}"]`); if (next) { next.tabIndex = 0; next.focus(); } }
+    }
+
+    function renderCalendar(slide, focusDay) {
+      const grid = $('calGrid');
+      if (!grid) return;
+      const { today, min, max } = calRange();
+      if (state.prefDep && (state.prefDep < min || state.prefDep > max)) state.prefDep = null;   // page left open past the day
+      if (!state.calMonth) state.calMonth = (state.prefDep || min).slice(0, 7);
+      if (state.calMonth < min.slice(0, 7)) state.calMonth = min.slice(0, 7);
+      if (state.calMonth > max.slice(0, 7)) state.calMonth = max.slice(0, 7);
+      const [y, m] = state.calMonth.split('-').map(Number);
+      const first = new Date(y, m - 1, 1, 12);
+      const lead = (first.getDay() + 6) % 7;   // weeks start on Monday
+      const days = new Date(y, m, 0).getDate();
+      const deps = new Map(routeDeps().map((s) => [s.departure_date, s]));
+      const unit = unitWord();
+      $('calMonth').textContent = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(first);
+      $('calPrev').disabled = state.calMonth <= min.slice(0, 7);
+      $('calNext').disabled = state.calMonth >= max.slice(0, 7);
+      grid.setAttribute('aria-label', $('calMonth').textContent);
+      // The one day Tab lands on: the chosen day, else the day the arrows moved to, else the first day that can be picked.
+      const inMonth = (iso) => iso && iso.slice(0, 7) === state.calMonth && iso >= min && iso <= max;
+      let tabDay = inMonth(focusDay) ? focusDay : inMonth(state.prefDep) ? state.prefDep : null;
+      const cells = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((w) => `<span class="cal-wd" aria-hidden="true">${w}</span>`);
+      for (let i = 0; i < lead; i++) cells.push('<span aria-hidden="true"></span>');
+      for (let d = 1; d <= days; d++) {
+        const iso = `${state.calMonth}-${pad2(d)}`;
+        const off = iso < min || iso > max;
+        if (!off && !tabDay) tabDay = iso;
+        const dep = !off && deps.get(iso);
+        const label = fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+          + (dep ? `, ${unit} ${dep.mode === 'sea' ? 'loading' : 'leaving'} this day` : '') + (iso === today ? ', today' : '');
+        cells.push(`<button type="button" class="cal-day${iso === today ? ' today' : ''}${dep ? ' has-dep' : ''}" data-day="${iso}"
+          aria-label="${esc(label)}" aria-pressed="${iso === state.prefDep}" tabindex="${iso === tabDay ? 0 : -1}"${off ? ' disabled' : ''}>${d}</button>`);
+      }
+      grid.innerHTML = cells.join('');
+      if (slide) {
+        grid.classList.remove('slide-next', 'slide-prev');
+        void grid.offsetWidth;   // restart the slide
+        grid.classList.add(slide > 0 ? 'slide-next' : 'slide-prev');
+      }
+      if (focusDay && inMonth(focusDay)) grid.querySelector(`[data-day="${focusDay}"]`)?.focus();
+      renderCalSide(deps);
+    }
+
+    /** Beside the calendar (under it on phones): the chosen day, and what happens next. */
+    function renderCalSide(deps) {
+      const unit = unitWord();
+      const iso = chosenPrefDep();
+      const legend = deps.size ? `<p class="cal-legend"><span><i></i>${unit[0].toUpperCase() + unit.slice(1)} already planned</span></p>` : '';
+      if (!iso) {
+        $('calSide').innerHTML = `
+          <p class="cal-kicker">Your date</p>
+          <p class="cal-big empty">Tap a day on the calendar</p>
+          <p class="cal-text">Pick the day you'd like it to leave. We'll put you on the ${unit} closest to it and confirm the date with you on WhatsApp.</p>${legend}`;
+        return;
+      }
+      const dep = deps.get(iso);
+      const n = daysUntil(iso);
+      const away = n === 1 ? 'tomorrow' : n < 14 ? `in ${n} days` : n < 61 ? `in ${Math.round(n / 7)} weeks` : `in about ${Math.round(n / 30.44)} months`;
+      $('calSide').innerHTML = `
+        <p class="cal-kicker">Your preferred date</p>
+        <p class="cal-big">${fmtDate(iso, { weekday: 'short', day: 'numeric', month: 'long' })}<small>${iso.slice(0, 4)} · ${away}</small></p>
+        <p class="cal-text">${dep
+          ? `<b>A ${unit} ${dep.mode === 'sea' ? 'loads' : 'leaves'} on this day</b> — we'll put you on it${dep.cut_off ? `. Please book by <b>${fmtDate(dep.cut_off)}</b>.` : '.'}`
+          : `We'll put you on the ${unit} closest to this date and confirm it with you on WhatsApp.`}</p>${legend}`;
     }
 
     // ─────────────────────────── Step 2 ────────────────────────────
@@ -1829,7 +2084,8 @@
     function updateSummary() {
       $('sumMode').textContent = state.mode ? (state.mode === 'air' ? 'Air freight' : 'Sea container') : '—';
       $('sumRoute').textContent = state.route ? state.route.label : '—';
-      $('sumDep').textContent = state.departure ? fmtDate(state.departure.departure_date) : 'Next available';
+      $('sumDep').textContent = state.departure ? fmtDate(state.departure.departure_date)
+        : state.wantDate ? (chosenPrefDep() ? `Around ${fmtDate(chosenPrefDep())}` : 'Choose a date') : 'Next available';
       const kg = parseFloat($('estKg').value);
       $('sumKg').textContent = state.mode === 'air' && kg > 0 ? `${kg} kg` : state.mode === 'sea' ? 'Not needed' : '—';
       const m = methodChoices().find((c) => c.v === state.method);
@@ -2008,6 +2264,7 @@
       if (step === 1) {
         if (!state.mode) { $('modeError').classList.remove('hidden'); ok = false; }
         else if (!state.route) { $('routeError').classList.remove('hidden'); ok = false; }
+        else if (state.wantDate && !chosenPrefDep()) { renderCalendar(); $('dateError').classList.remove('hidden'); ok = false; }
       }
       for (const [id, msg] of Object.entries(stepErrors(step))) ok = setError(id, msg) && ok;
       if (step === 2 && !state.method) { $('methodError').classList.remove('hidden'); ok = false; }
@@ -2055,6 +2312,7 @@
       return [
         'Hello Jallow Transporters, I tried to book on the website but it didn’t go through:',
         `${p.mode === 'air' ? 'Air freight' : 'Sea container'} · ${state.route?.label ?? ''}${state.departure ? ` · ${state.departure.name}` : ''}`,
+        p.preferred_departure ? `I'd like it to leave around ${fmtDate(p.preferred_departure, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.` : '',
         `Items: ${p.description}${p.est_kg ? ` · about ${p.est_kg} kg` : ''}`,
         `Name: ${p.contact_name} · Phone: ${p.phone} · ${p.city}`,
         p.receiver_name ? `${isInbound(state.route) ? 'Sender' : 'Receiver'}: ${p.receiver_name}${p.receiver_phone ? ` (${p.receiver_phone})` : ''}` : '',
@@ -2080,6 +2338,7 @@
         mode: state.mode,
         route_code: state.route.code,
         shipment_id: state.departure ? state.departure.id : null,
+        preferred_departure: chosenPrefDep(),   // "Choose my own date": the day they'd like it to leave
         contact_name: $('contactName').value.trim(),
         phone: JTForm.toIntl($('phone').value),
         email: $('email').value.trim(),
@@ -2177,6 +2436,7 @@
       if (routeCode && state.routes.some((r) => r.code === routeCode)) chooseRoute(routeCode);
       if (depId) {
         state.departure = state.schedule.find((s) => s.id === depId) || null;
+        state.wantDate = false;
         renderDepOptions(); updateSummary();
       }
     }
