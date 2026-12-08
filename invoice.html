@@ -72,6 +72,16 @@
     .items tr.total td { background: #FAF7F2; font-weight: 800; color: #0A1E4A; border-bottom: 0; }
     .items tr.total td:first-child { border-bottom-left-radius: 0.7rem; } .items tr.total td:last-child { border-bottom-right-radius: 0.7rem; }
     .items .qty { width: 3.5rem; } .items .kg { width: 6.5rem; white-space: nowrap; }
+    /* The photos the customer sent with their booking, under the items (only when there are some). */
+    .photos { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; background: #FAF7F2; border-radius: 1rem; padding: 0.85rem 1.1rem 0.85rem 1.25rem; margin-top: 0.8rem; }
+    .photos .thumbs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+    .photo { display: block; width: 5.25rem; height: 5.25rem; border-radius: 0.7rem; overflow: hidden; background: #F0EBE3; outline: 0;
+      box-shadow: 0 10px 18px -12px rgba(10, 30, 74, 0.45), 0 1px 3px rgba(10, 30, 74, 0.08);
+      transition: transform 0.3s var(--spring), opacity 0.35s var(--smooth); }
+    .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .photo:hover { transform: translateY(-2px); }
+    .photo:active { transform: scale(0.97); }
+    .photo:focus-visible { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #00A15C; }
 
     .sumrow { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.9rem; border-bottom: 1px solid #F0EBE3; font-size: 0.93rem; }
     .sumrow .sub { display: block; font-size: 0.78rem; color: #8A8F98; }
@@ -117,6 +127,9 @@
       .kpis { gap: 0.45rem; }
       .kpis > div { padding: 0.7rem 0.7rem; }
       .kpis .kv { font-size: 0.98rem; }
+      .photos { flex-direction: column; align-items: flex-start; padding: 0.85rem 1rem; }
+      .photos .thumbs { justify-content: flex-start; }
+      .photo { width: 4.6rem; height: 4.6rem; }
     }
     @media print {
       @page { size: A4; margin: 0; }
@@ -131,6 +144,12 @@
       .page + .page { margin-top: 0; }
       .top, .body { padding-left: 14mm; padding-right: 14mm; }
       .foot { margin-left: 14mm; margin-right: 14mm; }
+      /* Page 1 is nearly full on paper: the photos sit beside the items table instead of under it. */
+      .items-wrap.has-photos { display: flex; align-items: stretch; gap: 1rem; margin-top: 0.8rem; }
+      .items-wrap.has-photos .items { flex: 1; margin-top: 0; }
+      .items-wrap.has-photos .photos { margin-top: 0; flex-shrink: 0; max-width: 17rem; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.55rem; padding: 0.8rem 1rem; }
+      .items-wrap.has-photos .photos .thumbs { justify-content: flex-start; gap: 0.45rem; }
+      .items-wrap.has-photos .photo { width: 4.4rem; height: 4.4rem; box-shadow: none; }
     }
   </style>
 </head>
@@ -293,6 +312,7 @@
 
             <div class="sec">
               <h2 class="sec-title">Shipment details</h2>
+              <div class="items-wrap" id="itemsWrap">
               <table class="items">
                 <thead><tr><th class="qty">Qty</th><th>Item description</th><th class="kg">Weight</th></tr></thead>
                 <tbody>
@@ -300,6 +320,8 @@
                   <tr class="total"><td class="qty">${esc(qtyTotal)}</td><td>Total</td><td class="kg">${esc(kg)}</td></tr>
                 </tbody>
               </table>
+              <div class="photos" id="photos" hidden></div>
+              </div>
             </div>
 
             <div class="sec">
@@ -369,7 +391,46 @@
       $('actions').hidden = false;
     }
 
-    $('printBtn').addEventListener('click', () => window.print());
+    // Photos the customer sent with their booking: short-lived links from the invoice-photos function.
+    // The invoice is already on screen; the box under the items appears only once a photo has loaded.
+    let photosReady = Promise.resolve();
+    function loadPhotos(key, bookingRef) {
+      photosDone = false;
+      photosReady = (async () => {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/invoice-photos`, {
+            method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key }),
+          });
+          if (!res.ok) return;
+          const urls = ((await res.json()).photos || []).filter((u) => /^https:\/\//.test(String(u)));
+          if (!urls.length) return;
+          const loaded = await Promise.all(urls.map((u) => new Promise((done) => {
+            const img = new Image();
+            img.onload = () => done(img.naturalWidth ? u : null);
+            img.onerror = () => done(null);
+            img.src = u;
+          })));
+          const ok = loaded.filter(Boolean);
+          const box = $('photos');
+          if (!ok.length || !box) return;
+          box.innerHTML = `
+            <div>
+              <p class="label">Item photos</p>
+              <p class="text-sm text-charcoal-light mt-0.5">Sent with booking ${esc(bookingRef)}<span class="no-print"> · tap to open</span></p>
+            </div>
+            <div class="thumbs">${ok.map((u, i) => `<a class="photo" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Open item photo ${i + 1}"><img src="${esc(u)}" alt="Item photo ${i + 1}"></a>`).join('')}</div>`;
+          box.hidden = false;
+          $('itemsWrap').classList.add('has-photos');
+        } catch (_) { /* no photos is fine: the invoice stays as it is */ }
+      })().finally(() => { photosDone = true; });
+    }
+
+    // Still loading the photos? Wait (briefly) so they're on the PDF; otherwise print straight away.
+    let photosDone = true;
+    $('printBtn').addEventListener('click', async () => {
+      if (!photosDone) await Promise.race([photosReady, new Promise((r) => setTimeout(r, 4000))]);
+      window.print();
+    });
 
     (async () => {
       const key = (new URLSearchParams(location.search).get('k') || '').trim().toLowerCase();
@@ -382,6 +443,7 @@
         const inv = await res.json();
         if (!inv) { message("We couldn't find this invoice", 'The link may be out of date. Ask us on WhatsApp and we\'ll send you a new one.'); return; }
         render(inv);
+        if (inv.booking_ref) loadPhotos(key, inv.booking_ref);
       } catch (_) {
         message("We couldn't load your invoice", 'Please check your internet connection and try again, or ask us on WhatsApp.');
       }
