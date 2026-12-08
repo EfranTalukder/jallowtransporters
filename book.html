@@ -8,6 +8,18 @@
   <title>Book Air &amp; Sea Freight Online — Jallow Transporters | UK to Gambia, Guinea &amp; Senegal</title>
   <meta name="description"
     content="Book your air freight or sea container shipment with Jallow Transporters in two minutes. See upcoming departures and prices per kilo, and track your booking. UK ⇄ Gambia, Guinea, Senegal and Morocco.">
+  <!-- Search engines and link previews (WhatsApp, Facebook): one address for each page, also when opened on .co.uk -->
+  <link rel="canonical" href="https://www.jallowtransporters.com/book">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jallow Transporters">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:url" content="https://www.jallowtransporters.com/book">
+  <meta property="og:title" content="Book Air &amp; Sea Freight Online — Jallow Transporters | UK to Gambia, Guinea &amp; Senegal">
+  <meta property="og:description" content="Book your air freight or sea container shipment with Jallow Transporters in two minutes. See upcoming departures and prices per kilo, and track your booking. UK ⇄ Gambia, Guinea, Senegal and Morocco.">
+  <meta property="og:image" content="https://www.jallowtransporters.com/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -785,6 +797,7 @@
       .btn-primary .btn-arrow { width: 14px; height: 14px; }
     }
   </style>
+  <script src="/pulse.js"></script>
   <script src="/app-shell.js"></script>
 </head>
 
@@ -2189,6 +2202,7 @@
 
     function setStep(n) {
       state.step = n;
+      if (window.JTPulse) JTPulse.step(n);   // Insights: how far people get (pulse.js)
       document.querySelectorAll('.step-panel').forEach((p) => { p.hidden = Number(p.dataset.step) !== n; });
       document.querySelectorAll('[data-step-dot]').forEach((d) => {
         const k = Number(d.dataset.stepDot);

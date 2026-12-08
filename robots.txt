@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /invoice
+
+Sitemap: https://www.jallowtransporters.com/sitemap.xml
