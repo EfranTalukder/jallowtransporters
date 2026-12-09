@@ -421,6 +421,22 @@
     .list-foot a.tel:hover { color: #00A15C; }
     .list-foot a.tel:active { color: #065C37; }
     .list-foot a.tel:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; border-radius: 3px; }
+    /* ── Collection flyers (the poster the team put up in the admin app) above the lists. ── */
+    .flyers { display: grid; gap: 1.25rem; justify-items: center; }
+    .flyers.many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); align-items: start; }
+    .flyer {
+      display: block; width: 100%; max-width: 30rem; background: #FFFFFF; border: 1px solid #F0EBE3; border-radius: 1.25rem; overflow: hidden;
+      box-shadow: 0 24px 50px -24px rgba(10, 30, 74, 0.28), 0 8px 20px -10px rgba(0, 161, 92, 0.18), 0 2px 6px -2px rgba(10, 30, 74, 0.05);
+      opacity: 0; animation: fade-up 0.8s var(--ease-out-expo) forwards;
+      transition: transform 0.45s var(--spring), box-shadow 0.45s var(--spring);
+    }
+    .flyer img { display: block; width: 100%; height: auto; }
+    .flyer:hover { transform: translateY(-4px); box-shadow: 0 32px 60px -24px rgba(0, 161, 92, 0.32), 0 10px 24px -12px rgba(10, 30, 74, 0.16); }
+    .flyer:active { transform: translateY(0) scale(0.99); }
+    .flyer:focus-visible { outline: 3px solid #00A15C; outline-offset: 4px; }
+    .flyers + .list-block, .flyers + .list-foot { margin-top: 3rem; }
+    .flyers + .list-foot { justify-content: center; text-align: center; }
+    @media (max-width: 640px) { .flyer { border-radius: 1rem; } }
     .empty-card { background: #FFFFFF; border: 1px solid #F0EBE3; border-radius: 1.25rem; padding: 2.5rem 1.5rem; text-align: center; box-shadow: 0 8px 24px -10px rgba(10, 30, 74, 0.08); }
     .skeleton { background: linear-gradient(90deg, #F0EBE3, #F7F3EC, #F0EBE3); background-size: 200% 100%; border-radius: 1.25rem; height: 96px; animation: shimmer 1.4s ease-in-out infinite; }
     @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
@@ -438,6 +454,7 @@
     .btn-outline:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
   </style>
   <script src="/pulse.js"></script>
+  <script src="/collections-link.js"></script>
   <script src="/app-shell.js"></script>
 </head>
 
@@ -475,7 +492,7 @@
         <a href="/shop.html" class="nav-link">Shop</a>
         <a href="/terms.html" class="nav-link">Terms</a>
         <a href="/contact.html" class="nav-link">Contact</a>
-        <a href="/collections" class="nav-link active">Collections</a>
+        <a href="/collections" class="nav-link active" data-col-link>Collections</a>
         <a href="/track" class="nav-link">Track</a>
         <a href="/book.html" class="btn-primary text-sm" style="padding: 0.65rem 1.25rem;">
           Book Now
@@ -521,7 +538,7 @@
         <a href="/about.html">About</a>
         <a href="/book.html">Book</a>
         <a href="/track">Track</a>
-        <a href="/collections" class="active">Collections</a>
+        <a href="/collections" class="active" data-col-link>Collections</a>
         <a href="/shop.html">Shop</a>
         <a href="/contact.html">Contact</a>
         <a href="/terms.html">Terms</a>
@@ -540,7 +557,7 @@
       <h1 class="hero-anim hero-anim-2 text-white text-[2.25rem] sm:text-5xl lg:text-[3.75rem] leading-[1.08] max-w-4xl mx-auto mb-5">
         Our van is coming <span class="text-brand-bright">to your town.</span>
       </h1>
-      <p class="hero-anim hero-anim-3 text-white/75 text-base sm:text-lg max-w-2xl mx-auto">
+      <p id="hero-sub" class="hero-anim hero-anim-3 text-white/75 text-base sm:text-lg max-w-2xl mx-auto">
         Find your town and its collection day below, then book your collection. We confirm the time with you on WhatsApp.
       </p>
     </div>
@@ -611,7 +628,7 @@
             <li><a href="/#services">Services</a></li>
             <li><a href="/#routes">Our Routes</a></li>
             <li><a href="/book.html">Book Freight</a></li>
-            <li><a href="/collections">Collection List</a></li>
+            <li data-col-link><a href="/collections">Collection List</a></li>
             <li><a href="/shop.html">Moroccan Gems Shop</a></li>
             <li><a href="/terms.html">Booking Guidelines</a></li>
             <li><a href="/privacy">Privacy Policy</a></li>
@@ -744,8 +761,22 @@
       const ARROW = '<svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
       const WA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0 0 20.885 3.488"/></svg>';
 
-      function render(lists) {
-        if (!lists.length) {
+      const PHOTOS = `${SUPABASE_URL}/storage/v1/object/public/advert-photos/`;
+      const photoUrl = (p) => PHOTOS + p.split('/').map(encodeURIComponent).join('/');
+      const hero = document.getElementById('hero-sub');
+
+      // page = { open, flyers: [{ id, title, photo }], lists: [...] } from get_collection_page().
+      function render(page) {
+        const lists = page.lists;
+        const flyers = page.flyers.filter((f) => f && typeof f.photo === 'string' && /^adverts\/[A-Za-z0-9._-]+$/.test(f.photo));
+        if (!page.open) {
+          // The page is closed: say so plainly, keep it out of search results, still let them book.
+          hero.textContent = "Book your collection and we'll agree the day with you on WhatsApp.";
+          if (!document.querySelector('meta[name="robots"]')) {
+            const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
+          }
+        }
+        if (!lists.length && !flyers.length) {
           box.innerHTML = `<div class="empty-card">
             <div class="w-14 h-14 rounded-2xl mx-auto mb-4 flex items-center justify-center" style="background:#E4F4EC;color:#065C37;">${PIN}</div>
             <h2 class="text-navy text-xl sm:text-2xl mb-2">No collection days listed right now</h2>
@@ -757,7 +788,16 @@
           return;
         }
         let n = 0;
-        box.innerHTML = lists.map((l) => `
+        const flyerHtml = flyers.length ? `<div class="flyers${flyers.length > 1 ? ' many' : ''}">
+          ${flyers.map((f) => `<a class="flyer" href="${esc(photoUrl(f.photo))}" target="_blank" rel="noopener" style="animation-delay:${Math.min(n++, 8) * 0.07}s">
+            <img src="${esc(photoUrl(f.photo))}" alt="${esc(f.title || 'Collection list')}" loading="eager" decoding="async"></a>`).join('')}
+        </div>` : '';
+        // Only a flyer (no typed list): the booking line goes under it.
+        const flyerFoot = flyers.length && !lists.length ? `<div class="list-foot">
+            <p>Your town not listed? Call or WhatsApp <a class="tel" href="tel:+447831005961">+44 7831 005961</a> and we'll fit you in.</p>
+            <a href="/book.html?mode=sea" class="btn-primary">Book a collection ${ARROW}</a>
+          </div>` : '';
+        box.innerHTML = flyerHtml + flyerFoot + lists.map((l) => `
           <section class="list-block" aria-label="${esc(l.title)}">
             <div class="mb-6 text-center sm:text-left">
               <p class="text-[0.72rem] tracking-[0.22em] uppercase font-bold text-brand-dark mb-2">Collection list</p>
@@ -794,13 +834,25 @@
       }
 
       async function load() {
+        const call = (fn) => fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+          method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: '{}',
+        });
         try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_collection_list`, {
-            method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: '{}',
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          render(Array.isArray(data) ? data : []);
+          let res = await call('get_collection_page');
+          let page;
+          if (res.status === 404) {
+            // A database from before the Open / Close switch: the page was always on.
+            res = await call('get_collection_list');
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            page = { open: true, flyers: [], lists: Array.isArray(data) ? data : [] };
+          } else {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json() || {};
+            page = { open: data.open === true, flyers: Array.isArray(data.flyers) ? data.flyers : [], lists: Array.isArray(data.lists) ? data.lists : [] };
+          }
+          if (window.JTCollections) window.JTCollections.set(page.open);
+          render(page);
         } catch (e) {
           box.innerHTML = `<div class="empty-card"><p class="text-navy font-bold mb-1">We couldn't load the collection list right now.</p>
             <p class="text-charcoal-light text-sm">Please refresh the page or WhatsApp us on <a class="font-bold text-brand-dark" href="https://wa.me/447831005961" target="_blank" rel="noopener">+44 7831 005961</a>.</p></div>`;

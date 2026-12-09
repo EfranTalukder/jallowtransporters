@@ -391,6 +391,7 @@
     }
   </style>
   <script src="/pulse.js"></script>
+  <script src="/collections-link.js"></script>
   <script src="/app-shell.js"></script>
 </head>
 
@@ -428,7 +429,7 @@
         <a href="/shop.html" class="nav-link">Shop</a>
         <a href="/terms.html" class="nav-link">Terms</a>
         <a href="/contact.html" class="nav-link">Contact</a>
-        <a href="/collections" class="nav-link">Collections</a>
+        <a href="/collections" class="nav-link" data-col-link>Collections</a>
         <a href="/track" class="nav-link">Track</a>
         <a href="/book.html" class="btn-primary text-sm" style="padding: 0.65rem 1.25rem;">
           Book Now
@@ -474,7 +475,7 @@
         <a href="/about.html" class="active">About</a>
         <a href="/book.html">Book</a>
         <a href="/track">Track</a>
-        <a href="/collections">Collections</a>
+        <a href="/collections" data-col-link>Collections</a>
         <a href="/shop.html">Shop</a>
         <a href="/contact.html">Contact</a>
         <a href="/terms.html">Terms</a>
@@ -782,7 +783,7 @@
             <li><a href="/#services">Services</a></li>
             <li><a href="/#routes">Our Routes</a></li>
             <li><a href="/book.html">Book Freight</a></li>
-            <li><a href="/collections">Collection List</a></li>
+            <li data-col-link><a href="/collections">Collection List</a></li>
             <li><a href="/shop.html">Moroccan Gems Shop</a></li>
             <li><a href="/terms.html">Booking Guidelines</a></li>
             <li><a href="/privacy">Privacy Policy</a></li>
