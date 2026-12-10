@@ -182,18 +182,26 @@
   // ─────────────────────────── Phone app only ───────────────────────────
   const root = document.documentElement;
   root.classList.add('jt-app');
-  // Let the page run edge to edge so env(safe-area-inset-*) is filled in; the CSS below keeps clear of the
+  const os = typeof cap.getPlatform === 'function' ? cap.getPlatform() : '';
+  // iPhone: the page runs edge to edge so env(safe-area-inset-*) is filled in; the CSS below keeps clear of the
   // status bar, the notch and the home bar.
+  // Android: never. The page always sits between the phone's bars and gets 0 for them. With viewport-fit=cover,
+  // Capacitor 8 (app 1.0) re-decided this on every page load, and on Android 14 and older with a new WebView it
+  // added the bars' sizes on top of Android's own room: an empty navy band at the top, an empty white band above
+  // the bottom menu, and the page jumping after every tap on the menu (December 2026). App 1.1+ ("JTApp/2" in the
+  // user agent) also places the page itself and paints navy behind the status bar (MainActivity.java).
+  if (os === 'android') root.classList.add('jt-android');
   const vp = document.querySelector('meta[name="viewport"]');
-  if (vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
-  // Status-bar icon colour depends on what is behind them. Newer Android WebViews (Chrome 140+) and iPhones let the
-  // page run under the status bar: our navy strip is there → white icons ('DARK' style). Older Android WebViews keep
-  // the page below the status bar on the app's white background (env() insets are 0, the strip is 0px tall) →
-  // dark icons ('LIGHT'). The bottom bar always sits on white (the menu bar or the app background) → dark icons.
+  if (os === 'ios' && vp && !/viewport-fit/.test(vp.content)) vp.content += ', viewport-fit=cover';
+  const nativeBars = os === 'android' && /JTApp\/\d+/.test(navigator.userAgent);
+  // Status-bar icon colour depends on what is behind them: white icons ('DARK' style) on navy, dark icons ('LIGHT')
+  // on white. iPhone: our navy strip is under the status bar. Android app 1.1+: the app paints navy there.
+  // Android app 1.0: the app's white background is there (the strip is 0px tall). The bottom bar always sits on
+  // white (the menu bar or the app background) → dark icons.
   let lastStyle = '';
   function styleBars() {
     const strip = document.querySelector('.jt-status');
-    const style = strip && strip.getBoundingClientRect().height > 0 ? 'DARK' : 'LIGHT';
+    const style = nativeBars || (strip && strip.getBoundingClientRect().height > 0) ? 'DARK' : 'LIGHT';
     if (style === lastStyle) return;
     lastStyle = style;
     native('SystemBars', 'setStyle', { style, bar: 'StatusBar' }).catch(() => {});
@@ -206,10 +214,16 @@
     --jt-sb: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
     --jt-bar: 60px;
   }
+  /* Android: the page always sits between the bars (see above), so no room for them — written as plain 0, which
+     old WebViews without max() (before Chrome 79) also understand. */
+  :root.jt-app.jt-android { --jt-st: 0px; --jt-sb: 0px; }
   .jt-app body { padding-top: var(--jt-st); padding-bottom: calc(var(--jt-bar) + var(--jt-sb)); }
   /* The phone number and social links stay pinned at the top in the app (on the website they scroll away),
      with the menu bar pinned right under them. --jt-tb / --jt-nav are their measured heights. */
   .jt-app #top-bar { position: sticky; top: var(--jt-st); }
+  /* On the website the logo bar slides in from above once, when you arrive. In the app every tap on the bottom
+     menu loads a page, so it looked like the top of the app jumped on every tap: here it simply stays put. */
+  .jt-app .nav-anim { animation: none; opacity: 1; transform: none; }
   .jt-app .nav-bar { top: calc(var(--jt-st) + var(--jt-tb, 0px)); }
   :root.jt-app { scroll-padding-top: calc(var(--jt-st) + var(--jt-tb, 0px) + var(--jt-nav, 72px) + 12px); }
   .jt-app .terms-section, .jt-app .policy section { scroll-margin-top: 0; }
@@ -224,6 +238,10 @@
   .jt-app .mobile-menu.open ~ .wa-btn, .jt-app .mobile-menu.open ~ .wa-popup { visibility: hidden; }
   .jt-app .wa-popup { bottom: calc(var(--jt-bar) + var(--jt-sb) + 86px); }
   .jt-app .float-cart { bottom: calc(var(--jt-bar) + var(--jt-sb) + 14px); }
+  /* While the keyboard is open (jt-kb) the bottom menu would sit right on top of it and cover the box being typed
+     in, so it and the round buttons step aside until the keyboard closes. */
+  .jt-app.jt-kb .jt-tabbar, .jt-app.jt-kb .wa-btn, .jt-app.jt-kb .float-cart { display: none; }
+  .jt-app.jt-kb .wa-popup { bottom: 12px; }
   .jt-app .cart-panel, .jt-app .p-dialog { z-index: 9300; }
   .jt-app .cart-panel { top: var(--jt-st); padding-bottom: var(--jt-sb); }
   .jt-app .p-dialog { max-height: calc(100vh - var(--jt-st) - var(--jt-sb) - 2rem); }
@@ -289,6 +307,41 @@
       </a>`).join('');
     document.body.append(status, bar);
     mark();
+    // A tap shows at once which tab was picked (the next page takes a moment to load). The tab you are already
+    // on scrolls back to the top instead of loading the page again.
+    bar.addEventListener('click', (e) => {
+      const a = e.target.closest('.jt-tab');
+      if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // (Book while Departures & prices is showing still opens the booking form.)
+      const sub = new URLSearchParams(location.search).get('tab');
+      if (a.dataset.tab === where() && !(a.dataset.tab === 'book' && sub && sub !== 'book')) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      bar.querySelectorAll('.jt-tab').forEach((t) => { if (t === a) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+    });
+    // Coming back with the Back button can show the old page from memory: mark the right tab again.
+    window.addEventListener('pageshow', mark);
+    // Keyboard open = a text box has focus and the visible page is clearly shorter than it was before typing.
+    const vv = window.visualViewport;
+    const viewH = () => (vv ? vv.height * vv.scale : window.innerHeight);
+    const typing = () => {
+      const e = document.activeElement;
+      if (!e) return false;
+      if (e.isContentEditable || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT') return true;
+      return e.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/i.test(e.type);
+    };
+    let fullH = viewH();
+    const keyboard = () => {
+      const on = typing();
+      if (!on) fullH = viewH();
+      root.classList.toggle('jt-kb', on && viewH() < fullH - 120);
+    };
+    window.addEventListener('resize', keyboard);
+    if (vv) vv.addEventListener('resize', keyboard);
+    document.addEventListener('focusin', () => setTimeout(keyboard, 60));
+    document.addEventListener('focusout', () => setTimeout(keyboard, 60));
     // Heights of the pinned contact bar and menu bar (they change when fonts load or the phone rotates).
     const measure = () => {
       const tb = document.getElementById('top-bar');

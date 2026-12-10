@@ -47,10 +47,14 @@
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    /* The blocks that slide in from the right (.reveal-right) start 40px past the edge; without this, phones
-       zoom the whole page out a little while it loads (390px phone → 410px page). clip (not hidden) so the
-       section doesn't become its own scroll box. */
-    section:has(.reveal-right) { overflow-x: clip; }
+    /* The sections whose blocks slide in from the right (.reveal-right, starting 40px past the edge) carry
+       .clip-x; without it, phones zoom the whole page out a little while it loads (390px phone → 410px page).
+       clip (not hidden) so the section doesn't become its own scroll box. A class, not section:has(), which
+       old Android WebViews don't understand. */
+    .clip-x { overflow-x: clip; }
+    /* Older browsers without clip (Chrome before 90, e.g. old Android WebViews): hidden, on phone widths only —
+       on wide screens hidden would stop the sticky column inside from sticking. */
+    @supports not (overflow-x: clip) { @media (max-width: 1023px) { .clip-x { overflow-x: hidden; } } }
     body {
       font-family: 'Manrope', system-ui, sans-serif;
       background: #FAF7F2; color: #1E1E1E; line-height: 1.7; overflow-x: hidden;
@@ -522,7 +526,7 @@
     </div>
   </section>
 
-  <section class="py-20 lg:py-28">
+  <section class="py-20 lg:py-28 clip-x">
     <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-2 gap-14 items-center">
       <div class="reveal-left">
         <p class="text-[0.72rem] tracking-[0.22em] uppercase font-bold text-brand-dark mb-3">
@@ -621,7 +625,7 @@
     </div>
   </section>
 
-  <section class="py-20 lg:py-28">
+  <section class="py-20 lg:py-28 clip-x">
     <div class="max-w-7xl mx-auto px-5 lg:px-8">
       <div class="grid lg:grid-cols-[1.1fr_1fr] gap-14 items-center">
         <div class="reveal-left order-2 lg:order-1">

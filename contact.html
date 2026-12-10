@@ -47,6 +47,14 @@
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+    /* The form's section carries .clip-x: the form slides in from the right (.reveal-right) and starts 40px past
+       the edge; without it, phones zoom the whole page out a little while it loads (412px phone → 432px page).
+       clip (not hidden) so the section doesn't become its own scroll box and the sticky intro keeps sticking.
+       Same as about.html. */
+    .clip-x { overflow-x: clip; }
+    /* Older browsers without clip (Chrome before 90, e.g. old Android WebViews): hidden, on phone widths only —
+       on wide screens hidden would stop the sticky column inside from sticking. */
+    @supports not (overflow-x: clip) { @media (max-width: 1023px) { .clip-x { overflow-x: hidden; } } }
     body {
       font-family: 'Manrope', system-ui, sans-serif;
       background: #FAF7F2; color: #1E1E1E; line-height: 1.7; overflow-x: hidden;
@@ -604,7 +612,7 @@
   </section>
 
   <!-- ═════ FORM ═════ -->
-  <section class="pb-20 lg:pb-28">
+  <section class="pb-20 lg:pb-28 clip-x">
     <div class="max-w-7xl mx-auto px-5 lg:px-8 grid lg:grid-cols-[0.95fr_1.2fr] gap-12 lg:gap-16 items-start">
 
       <!-- Left intro -->
