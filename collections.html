@@ -307,56 +307,130 @@
     .wa-typing-dot { width: 6px; height: 6px; border-radius: 50%; background: #25D366; animation: dot-bounce 1.4s infinite ease-in-out; }
     .wa-typing-dot:nth-child(2) { animation-delay: 0.2s; } .wa-typing-dot:nth-child(3) { animation-delay: 0.4s; }
 
-    /* Mobile menu */
-    .mobile-menu .top-bar { margin: -1.5rem -1.25rem 1.25rem; }
+    /* ── Phone menu (the ☰ button, under 768px): a floating card over the dimmed page ── */
+    .hamburger {
+      width: 44px; height: 44px; border-radius: 14px; cursor: pointer;
+      background: #FFFFFF; border: 1px solid rgba(10, 30, 74, 0.12);
+      box-shadow: 0 1px 2px rgba(10, 30, 74, 0.06), 0 6px 16px -10px rgba(10, 30, 74, 0.35);
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.35s var(--spring), opacity 0.2s ease;
+    }
+    .hamburger span { display: block; width: 20px; height: 2px; margin: 2.5px 0; border-radius: 2px; background: #0A1E4A; }
+    .hamburger span:nth-child(3) { width: 12px; margin-right: 8px; }
+    .hamburger:active { transform: scale(0.92); }
+    .hamburger:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; }
+
+    .menu-backdrop {
+      position: fixed; inset: 0; z-index: 9100; visibility: hidden; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle at 85% 0%, rgba(0, 161, 92, 0.16), transparent 55%), rgba(10, 30, 74, 0.5);
+      -webkit-backdrop-filter: blur(6px) saturate(115%); backdrop-filter: blur(6px) saturate(115%);
+      transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+    .menu-backdrop.open { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 0.3s ease, visibility 0s; }
     .mobile-menu {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      background: #FAF7F2; z-index: 1050; padding: 1.5rem 1.25rem;
-      transform: translateX(100%); opacity: 0; pointer-events: none;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      position: fixed; top: 12px; right: 12px; z-index: 9110;
+      width: min(420px, calc(100vw - 24px)); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       display: flex; flex-direction: column;
+      background: #FFFFFF; border-radius: 24px; padding: 12px 12px 16px;
+      border: 1px solid rgba(10, 30, 74, 0.06);
+      box-shadow: 0 1px 2px rgba(10, 30, 74, 0.08), 0 24px 48px -18px rgba(10, 30, 74, 0.45), 0 48px 96px -40px rgba(10, 30, 74, 0.35);
+      font-family: 'Manrope', system-ui, sans-serif;
+      visibility: hidden; opacity: 0; pointer-events: none; transform: translateY(-10px) scale(0.97); transform-origin: top right;
+      transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.22s ease, visibility 0s linear 0.45s;
     }
-    .mobile-menu.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
-    .mobile-menu a {
-      color: #0A1E4A; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 2.25rem;
-      text-decoration: none; transform: translateY(20px); opacity: 0;
-      transition: transform 0.4s var(--spring), opacity 0.4s ease, color 0.3s ease;
+    .mobile-menu.open { visibility: visible; opacity: 1; pointer-events: auto; transform: none; transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.22s ease, visibility 0s; }
+    @media (min-width: 768px) { .mobile-menu, .menu-backdrop { display: none; } }
+    /* While the menu is open the page stays where it is (no scrolling behind it, no shift where a scrollbar was)
+       and the round WhatsApp button / shop cart button step aside. */
+    html.jt-menu-open { overflow: hidden; scrollbar-gutter: stable; }
+    html.jt-menu-open .wa-btn, html.jt-menu-open .wa-popup, html.jt-menu-open .float-cart { visibility: hidden; }
+
+    .mm-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 10px 6px; }
+    .mm-logo { display: inline-flex; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
+    .mm-logo img { width: 46px; height: 46px; display: block; }
+    .mm-logo:focus-visible { outline: 2px solid #00A15C; outline-offset: 3px; }
+    .mm-close {
+      width: 44px; height: 44px; border-radius: 14px; border: 0; cursor: pointer; color: #0A1E4A; background: #F4F0E8;
+      display: inline-flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
+      transition: transform 0.35s var(--spring);
     }
-    .mobile-menu.open a { transform: translateY(0); opacity: 1; }
-    .mobile-menu.open a:nth-child(1) { transition-delay: 0.10s; }
-    .mobile-menu.open a:nth-child(2) { transition-delay: 0.14s; }
-    .mobile-menu.open a:nth-child(3) { transition-delay: 0.18s; }
-    .mobile-menu.open a:nth-child(4) { transition-delay: 0.22s; }
-    .mobile-menu.open a:nth-child(5) { transition-delay: 0.26s; }
-    .mobile-menu.open a:nth-child(6) { transition-delay: 0.30s; }
-    .mobile-menu.open a:nth-child(7) { transition-delay: 0.34s; }
-    .mobile-menu.open a:nth-child(8) { transition-delay: 0.38s; }
-    /* Phone menu: all 8 links fit on every phone — tighter lines, and smaller words on short screens. */
-    .mobile-menu .gap-6 > a { line-height: 1.2; }
-    .mobile-menu .gap-6 { gap: 1.75rem; }
-    @media (max-height: 800px) {
-      .mobile-menu > .flex-1 { margin-top: 0; }
-      .mobile-menu .gap-6 { gap: 1.05rem; margin-bottom: 2.5rem; }
-      .mobile-menu .gap-6 > a { font-size: 1.8rem; }
+    .mm-close:active { transform: scale(0.9); }
+    .mm-close:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; }
+
+    .mm-links { display: grid; gap: 2px; }
+    .mm-link {
+      position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px;
+      padding: 7px 10px 7px 7px; border-radius: 16px; color: #0A1E4A; text-decoration: none;
+      font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent;
+      opacity: 0; transform: translateY(8px);
+      transition: transform 0.4s var(--spring), opacity 0.3s ease;
     }
-    .mobile-menu a:hover, .mobile-menu a.active { color: #00A15C; }
-    /* Utility bar inside the menu keeps its own compact styling */
-    .mobile-menu .top-bar a {
-      color: rgba(255, 255, 255, 0.85); font-family: inherit; font-weight: 500; font-size: inherit;
-      transform: none; opacity: 1; transition: color 0.25s var(--smooth);
+    .mm-link::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #F6F3EE; opacity: 0; transition: opacity 0.2s ease; }
+    .mm-link:active { transform: scale(0.98); transition-delay: 0s; }
+    .mm-link:focus-visible { outline: 2px solid #00A15C; outline-offset: -2px; }
+    .mm-ico { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #F4F0E8; color: #0A1E4A; display: inline-flex; align-items: center; justify-content: center; }
+    .mm-ico svg { width: 19px; height: 19px; }
+    .mm-label { flex: 1; min-width: 0; }
+    .mm-chev { flex: none; width: 18px; height: 18px; color: #B8B1A5; transition: transform 0.3s var(--spring); }
+    /* The page you are on */
+    .mm-link.active { color: #00824A; }
+    .mm-link.active::before { background: #EEF8F2; opacity: 1; }
+    .mm-link.active .mm-ico { background: #00A15C; color: #FFFFFF; box-shadow: 0 6px 14px -6px rgba(0, 161, 92, 0.6); }
+    .mm-link.active .mm-chev { color: #00A15C; }
+    .mobile-menu.open .mm-link { opacity: 1; transform: none; }
+    .mobile-menu.open .mm-link:nth-child(1) { transition-delay: 0.04s; }
+    .mobile-menu.open .mm-link:nth-child(2) { transition-delay: 0.07s; }
+    .mobile-menu.open .mm-link:nth-child(3) { transition-delay: 0.10s; }
+    .mobile-menu.open .mm-link:nth-child(4) { transition-delay: 0.13s; }
+    .mobile-menu.open .mm-link:nth-child(5) { transition-delay: 0.16s; }
+    .mobile-menu.open .mm-link:nth-child(6) { transition-delay: 0.19s; }
+    .mobile-menu.open .mm-link:nth-child(7) { transition-delay: 0.22s; }
+    .mobile-menu.open .mm-link:nth-child(8) { transition-delay: 0.25s; }
+
+    .mm-foot {
+      margin-top: 10px; padding-top: 14px; border-top: 1px solid #EFEAE1; display: grid; gap: 8px;
+      opacity: 0; transform: translateY(8px); transition: transform 0.4s var(--spring), opacity 0.3s ease;
     }
-    .mobile-menu .top-bar a:hover { color: #22C77E; }
-    .mobile-menu .top-bar-social a:hover { background: #00A15C; color: #FFFFFF; }
-    .mobile-menu-footer { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s var(--spring); }
-    .mobile-menu.open .mobile-menu-footer { opacity: 1; transform: translateY(0); transition-delay: 0.4s; }
-    .hamburger span {
-      display: block; width: 22px; height: 3px; background: #0A1E4A; margin: 4px 0;
-      border-radius: 3px; transition: transform 0.4s var(--spring), opacity 0.3s var(--smooth), background 0.3s var(--smooth);
+    .mobile-menu.open .mm-foot { opacity: 1; transform: none; transition-delay: 0.28s; }
+    .mm-call {
+      display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 16px;
+      background: #0A1E4A; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 1rem; letter-spacing: 0.01em;
+      font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 10px 22px -12px rgba(10, 30, 74, 0.7);
+      transition: transform 0.35s var(--spring);
     }
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); background: #0A1E4A; }
-    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); background: #0A1E4A; }
-    .menu-backdrop { display: none !important; }
+    .mm-call:active { transform: scale(0.98); }
+    .mm-call:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; }
+    .mm-call-ico { width: 30px; height: 30px; border-radius: 10px; background: #00A15C; display: inline-flex; align-items: center; justify-content: center; }
+    .mm-social { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mm-social a {
+      height: 44px; border-radius: 14px; background: #F4F0E8; color: #0A1E4A; display: inline-flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent; transition: transform 0.35s var(--spring);
+    }
+    .mm-social a:active { transform: scale(0.95); }
+    .mm-social svg { width: 18px; height: 18px; }
+    .mm-social a:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; }
+    .mm-tag { margin: 6px 0 0; text-align: center; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8A8F98; }
+    /* Mouse only (on a phone a tapped item would stay "hovered") */
+    @media (hover: hover) {
+      .hamburger:hover { background: #F6F3EE; }
+      .mm-close:hover { background: #ECE6DC; }
+      .mm-link:hover::before { opacity: 1; }
+      .mm-link:hover .mm-chev { transform: translateX(3px); }
+      .mm-call:hover { background: #132B63; }
+      .mm-social a:hover { background: #00A15C; color: #FFFFFF; }
+    }
+    /* Short screens: a little tighter so everything fits without scrolling. */
+    @media (max-height: 700px) {
+      .mm-link { padding-top: 5px; padding-bottom: 5px; }
+      .mm-ico { width: 34px; height: 34px; }
+      .mm-call { height: 48px; }
+      .mm-social a { height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mobile-menu, .mm-link, .mm-foot { transform: none !important; transition-duration: 0.01s !important; transition-delay: 0s !important; }
+    }
 
     /* ── Mobile button refinements ── */
     @media (max-width: 640px) {
@@ -499,53 +573,47 @@
           <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
-      <button class="hamburger md:hidden flex flex-col justify-center items-center w-10 h-10" id="hamburger" aria-label="Open menu" aria-expanded="false">
+      <button type="button" class="hamburger md:hidden flex flex-col justify-center items-center" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span><span></span>
       </button>
     </div>
   </nav>
 
   <div class="menu-backdrop" id="menu-backdrop"></div>
-  <aside class="mobile-menu" id="mobile-menu" aria-hidden="true">
-    <div class="top-bar">
-      <div class="top-bar-inner">
-        <a href="tel:+447831005961" class="top-bar-phone">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
-          +44 7831 005961
-        </a>
-        <div class="top-bar-social">
-          <a href="https://www.facebook.com/share/18UyfcS7Fy/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-          </a>
-          <a href="https://www.instagram.com/jallow.transporters?igsh=MnlpYnd2aDUyZzNy" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-          </a>
-          <a href="https://www.tiktok.com/@jt.transporters?_r=1&_t=ZS-97XIr7xbhhJ" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z"/></svg>
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="flex justify-between items-center w-full mb-8">
-      <img src="/brand_assets/jt-monogram.png" alt="Jallow Transporters" class="h-14 w-auto">
-      <button onclick="document.getElementById('mobile-menu').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); document.getElementById('menu-backdrop').classList.remove('open');" aria-label="Close menu" style="color: #0A1E4A; padding: 0.5rem; margin-right: -0.5rem; cursor: pointer; position: relative; z-index: 1060;">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  <aside class="mobile-menu" id="mobile-menu" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="mm-head">
+      <a href="/" class="mm-logo" aria-label="Jallow Transporters home"><img src="/brand_assets/jt-logo-2026.png" alt="Jallow Transporters" width="46" height="46"></a>
+      <button type="button" class="mm-close" id="mobile-close-btn" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <div class="flex-1 flex flex-col justify-center items-center w-full mt-[-4rem]">
-      <div class="flex flex-col items-center gap-6 mb-20">
-        <a href="/">Home</a>
-        <a href="/about.html">About</a>
-        <a href="/book.html">Book</a>
-        <a href="/track">Track</a>
-        <a href="/collections" class="active" data-col-link>Collections</a>
-        <a href="/shop.html">Shop</a>
-        <a href="/contact.html">Contact</a>
-        <a href="/terms.html">Terms</a>
+    <nav class="mm-links" aria-label="Pages">
+      <a href="/" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span><span class="mm-label">Home</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/about.html" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/></svg></span><span class="mm-label">About</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/book.html" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="mm-label">Book</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/track" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="mm-label">Track</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/collections" class="mm-link active" data-col-link><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 10h4l3 3v3.5h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span><span class="mm-label">Collections</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/shop.html" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span class="mm-label">Shop</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/contact.html" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.4-4.6A8.5 8.5 0 1 1 21 12z"/></svg></span><span class="mm-label">Contact</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+      <a href="/terms.html" class="mm-link"><span class="mm-ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="mm-label">Terms</span><svg class="mm-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+    </nav>
+    <div class="mm-foot">
+      <a href="tel:+447831005961" class="mm-call">
+        <span class="mm-call-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg></span>
+        +44 7831 005961
+      </a>
+      <div class="mm-social">
+        <a href="https://www.facebook.com/share/18UyfcS7Fy/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/jallow.transporters?igsh=MnlpYnd2aDUyZzNy" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+        <a href="https://www.tiktok.com/@jt.transporters?_r=1&_t=ZS-97XIr7xbhhJ" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.1z"/></svg>
+        </a>
       </div>
-      <div class="mobile-menu-footer text-center">
-        <p class="text-[0.65rem] tracking-[0.2em] font-bold text-charcoal-light uppercase">Your Trusted Freight Partner</p>
-      </div>
+      <p class="mm-tag">Your Trusted Freight Partner</p>
     </div>
   </aside>
 
@@ -697,20 +765,49 @@
 
     const navbar = document.getElementById('navbar');
 
+    // Phone menu (the ☰ button): a card over the dimmed page. The ✕, the dimmed page, Escape or any link closes it.
     const hamburger = document.getElementById('hamburger');
     const mobileMenu = document.getElementById('mobile-menu');
     const backdrop = document.getElementById('menu-backdrop');
+    const menuOpen = () => mobileMenu.classList.contains('open');
+    const setMenu = (open) => {
+      mobileMenu.classList.toggle('open', open);
+      hamburger.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      document.documentElement.classList.toggle('jt-menu-open', open);
+      hamburger.setAttribute('aria-expanded', String(open));
+      mobileMenu.setAttribute('aria-hidden', String(!open));
+    };
     const closeMenu = () => {
-      hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); backdrop.classList.remove('open');
-      hamburger.setAttribute('aria-expanded', 'false'); mobileMenu.setAttribute('aria-hidden', 'true');
+      if (!menuOpen()) return;
+      const inside = mobileMenu.contains(document.activeElement);
+      setMenu(false);
+      if (inside) hamburger.focus({ preventScroll: true });
     };
     hamburger.addEventListener('click', () => {
-      const open = mobileMenu.classList.toggle('open');
-      hamburger.classList.toggle('open', open); backdrop.classList.toggle('open', open);
-      hamburger.setAttribute('aria-expanded', String(open)); mobileMenu.setAttribute('aria-hidden', String(!open));
+      if (menuOpen()) { closeMenu(); return; }
+      setMenu(true);
+      // Keyboard users land on the ✕ (a phone tap shows no ring there).
+      setTimeout(() => { if (menuOpen()) document.getElementById('mobile-close-btn').focus({ preventScroll: true }); }, 50);
     });
     backdrop.addEventListener('click', closeMenu);
-    document.getElementById('mobile-close-btn')?.addEventListener('click', closeMenu);
+    document.getElementById('mobile-close-btn').addEventListener('click', closeMenu);
+    document.addEventListener('keydown', (e) => {
+      if (!menuOpen()) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(); return; }
+      if (e.key !== 'Tab') return;
+      // Tab stays inside the menu while it is open.
+      const items = [...mobileMenu.querySelectorAll('a[href], button')].filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!mobileMenu.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    });
+    // A window made wide enough for the full top menu (768px+) has no phone menu.
+    const wide = window.matchMedia('(min-width: 768px)');
+    const onWide = () => { if (wide.matches) closeMenu(); };
+    if (wide.addEventListener) wide.addEventListener('change', onWide); else if (wide.addListener) wide.addListener(onWide);
     mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 
     const io = new IntersectionObserver(entries => {

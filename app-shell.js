@@ -230,12 +230,12 @@
   .jt-app .shopbar { top: calc(var(--jt-st) + var(--jt-tb, 0px) + var(--navh, 78px)); }
   .jt-app .lg\\:top-28 { top: calc(var(--jt-st) + var(--jt-tb, 0px) + var(--jt-nav, 72px) + 16px); }
   .jt-status { position: fixed; top: 0; left: 0; right: 0; height: var(--jt-st); background: #0A1E4A; z-index: 9996; pointer-events: none; }
-  .jt-app .mobile-menu { padding-top: calc(1.5rem + var(--jt-st)); padding-bottom: calc(var(--jt-bar) + var(--jt-sb)); }
+  /* The ☰ menu card sits below the status bar and stops above the bottom menu. */
+  .jt-app .mobile-menu { top: calc(12px + var(--jt-st)); max-height: calc(100vh - var(--jt-st) - var(--jt-bar) - var(--jt-sb) - 24px); }
   /* The bottom menu already has Home, Book, Track and Shop, so the ☰ menu keeps the other pages. */
-  .jt-app #mobile-menu .gap-6 > a[href="/"], .jt-app #mobile-menu .gap-6 > a[href="/book.html"],
-  .jt-app #mobile-menu .gap-6 > a[href="/track"], .jt-app #mobile-menu .gap-6 > a[href="/shop.html"] { display: none; }
+  .jt-app #mobile-menu .mm-links > a[href="/"], .jt-app #mobile-menu .mm-links > a[href="/book.html"],
+  .jt-app #mobile-menu .mm-links > a[href="/track"], .jt-app #mobile-menu .mm-links > a[href="/shop.html"] { display: none; }
   .jt-app .wa-btn { bottom: calc(var(--jt-bar) + var(--jt-sb) + 14px); }
-  .jt-app .mobile-menu.open ~ .wa-btn, .jt-app .mobile-menu.open ~ .wa-popup { visibility: hidden; }
   .jt-app .wa-popup { bottom: calc(var(--jt-bar) + var(--jt-sb) + 86px); }
   .jt-app .float-cart { bottom: calc(var(--jt-bar) + var(--jt-sb) + 14px); }
   /* While the keyboard is open (jt-kb) the bottom menu would sit right on top of it and cover the box being typed
@@ -321,6 +321,9 @@
     bar.addEventListener('click', (e) => {
       const a = e.target.closest('.jt-tab');
       if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      // An open ☰ menu closes (it stays above the page otherwise, e.g. when the tab you are on scrolls to the top).
+      const close = root.classList.contains('jt-menu-open') && document.getElementById('mobile-close-btn');
+      if (close) close.click();
       // (Book while Departures & prices is showing still opens the booking form.)
       const sub = new URLSearchParams(location.search).get('tab');
       if (a.dataset.tab === where() && !(a.dataset.tab === 'book' && sub && sub !== 'book')) {
