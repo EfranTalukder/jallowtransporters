@@ -290,11 +290,20 @@
     return '';
   };
 
-  function mount() {
-    if (document.querySelector('.jt-tabbar')) return;
+  // The menu must be in the very first picture of every page. Each tap on it loads a whole new page, and the phone
+  // paints that page as soon as it can; until December 2026 the menu was only made once the whole page and its
+  // deferred scripts (adverts.js) had loaded, so after every tap it vanished for up to a second or two and came
+  // back. Now the styles go in at once (this script runs in <head>) and the menu with the page's first content.
+  function addStyle() {
+    if (document.getElementById('jt-app-css')) return;
     const style = document.createElement('style');
+    style.id = 'jt-app-css';
     style.textContent = css;
-    document.head.appendChild(style);
+    (document.head || document.documentElement).appendChild(style);
+  }
+  function mount() {
+    if (document.querySelector('.jt-tabbar') || !document.body) return;
+    addStyle();
     const status = document.createElement('div');
     status.className = 'jt-status';
     const bar = document.createElement('nav');
@@ -349,12 +358,16 @@
       root.style.setProperty('--jt-tb', (tb ? tb.offsetHeight : 0) + 'px');
       if (nav) root.style.setProperty('--jt-nav', nav.offsetHeight + 'px');
     };
-    measure();
+    // (The menu is made before the rest of the page is read, so they are measured once the page is all there.)
+    const watch = () => {
+      measure();
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(measure);
+        ['top-bar', 'navbar'].forEach((id) => { const el = document.getElementById(id); if (el) ro.observe(el); });
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
     window.addEventListener('resize', measure);
-    if (window.ResizeObserver) {
-      const ro = new ResizeObserver(measure);
-      ['top-bar', 'navbar'].forEach((id) => { const el = document.getElementById(id); if (el) ro.observe(el); });
-    }
     // Capacitor fills in the safe-area values a moment after load, and they change on rotation.
     styleBars();
     setTimeout(styleBars, 400);
@@ -373,5 +386,17 @@
     history[fn] = function (...args) { const r = orig.apply(this, args); try { mark(); } catch (_) { /* ignore */ } return r; };
   }
   window.addEventListener('popstate', mark);
-  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+  // When to add the menu: together with the page's own first things that can be painted: the faint texture layer
+  // (.grain-overlay, a background picture, first in <body>), the contact bar's first icon or the logo bar. Not
+  // earlier: the phone keeps showing the previous page until the new one has something to show, and the menu alone
+  // would end that too soon (a blank page with just the menu for a moment). Not later: a change seen by a
+  // MutationObserver is handled before the page is next painted.
+  addStyle();
+  const started = () => !!(document.body && (document.getElementById('navbar') || document.querySelector('.grain-overlay, #top-bar svg')));
+  if (document.readyState !== 'loading' || started()) mount();
+  else {
+    const mo = window.MutationObserver ? new MutationObserver(() => { if (started()) { mo.disconnect(); mount(); } }) : null;
+    if (mo) mo.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', () => { if (mo) mo.disconnect(); mount(); });
+  }
 })();
