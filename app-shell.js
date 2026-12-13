@@ -235,6 +235,7 @@
   /* The bottom menu already has Home, Book, Track and Shop, so the ☰ menu keeps the other pages. */
   .jt-app #mobile-menu .mm-links > a[href="/"], .jt-app #mobile-menu .mm-links > a[href="/book.html"],
   .jt-app #mobile-menu .mm-links > a[href="/track"], .jt-app #mobile-menu .mm-links > a[href="/shop.html"] { display: none; }
+  .jt-app .nav-book { display: none; }
   .jt-app .wa-btn { bottom: calc(var(--jt-bar) + var(--jt-sb) + 14px); }
   .jt-app .wa-popup { bottom: calc(var(--jt-bar) + var(--jt-sb) + 86px); }
   .jt-app .float-cart { bottom: calc(var(--jt-bar) + var(--jt-sb) + 14px); }

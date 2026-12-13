@@ -398,6 +398,20 @@
     .hamburger span:nth-child(3) { width: 12px; margin-right: 8px; }
     .hamburger:active { transform: scale(0.92); }
     .hamburger:focus-visible { outline: 2px solid #00A15C; outline-offset: 2px; }
+    /* Phone header Book button, left of ☰ (hidden in the app: its bottom menu has Book) */
+    .nav-book {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      height: 44px; padding: 0 1.05rem 0 1.15rem; margin-left: auto; margin-right: 10px;
+      border-radius: 14px; background: #00A15C; color: #FFFFFF;
+      font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.01em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 92, 52, 0.25), 0 8px 18px -8px rgba(0, 161, 92, 0.6);
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.35s var(--spring), opacity 0.2s ease;
+    }
+    .nav-book svg { width: 15px; height: 15px; transition: transform 0.35s var(--spring); }
+    .nav-book:active { transform: scale(0.94); background: #007A46; }
+    .nav-book:focus-visible { outline: 2px solid #0A1E4A; outline-offset: 2px; }
+    @media (min-width: 768px) { .nav-book { display: none; } }
 
     .menu-backdrop {
       position: fixed; inset: 0; z-index: 9100; visibility: hidden; opacity: 0; pointer-events: none;
@@ -494,6 +508,8 @@
     /* Mouse only (on a phone a tapped item would stay "hovered") */
     @media (hover: hover) {
       .hamburger:hover { background: #F6F3EE; }
+      .nav-book:hover { background: #007A46; }
+      .nav-book:hover svg { transform: translateX(3px); }
       .mm-close:hover { background: #ECE6DC; }
       .mm-link:hover::before { opacity: 1; }
       .mm-link:hover .mm-chev { transform: translateX(3px); }
@@ -570,6 +586,10 @@
           <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
+      <a href="/book.html" class="nav-book md:hidden">
+        Book
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
       <button type="button" class="hamburger md:hidden flex flex-col justify-center items-center" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span><span></span>
       </button>
