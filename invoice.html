@@ -6,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Invoice — Jallow Transporters</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,7 +251,7 @@
       // Pages 2–3: a slim top with the company and the invoice number.
       const brand = (size) => `
               <div class="flex items-center gap-3">
-                <img src="/brand_assets/jt-logo-2026.png" alt="Jallow Transporters" class="${size} flex-shrink-0">
+                <img src="/brand_assets/jt-symbol.svg" alt="Jallow Transporters" class="${size} w-auto flex-shrink-0">
                 <div>
                   <p class="font-display font-extrabold text-navy text-[1.15rem] leading-tight tracking-tight">Jallow Transporters Ltd</p>
                   <p class="kind mt-0.5">Freight &amp; Logistics</p>
@@ -259,7 +261,7 @@
         <header class="top">
           <div class="top-inner">
             <div class="min-w-0">
-              ${brand('h-16 w-16')}
+              ${brand('h-14')}
               <p class="co">
                 5 Ferndale Crescent, Highgate, <span class="whitespace-nowrap">Birmingham B12 0HF</span><br>
                 <span class="whitespace-nowrap">WhatsApp ${esc(S.whatsapp)}</span>${S.email ? ` · ${esc(S.email)}` : ''} · jallowtransporters.com
@@ -278,7 +280,7 @@
         </header>` : `
         <header class="top">
           <div class="top-inner slim">
-            ${brand('h-11 w-11')}
+            ${brand('h-10')}
             <div class="doc"><p class="kind">${esc(service)} invoice</p><p class="no">${esc(inv.invoice_no)}</p><p class="text-sm text-charcoal-light">${fmtDate(inv.date)}</p></div>
           </div>
         </header>`;

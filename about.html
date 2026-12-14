@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>About Jallow Transporters — UK Freight & Logistics to West Africa</title>
   <meta name="description"
     content="Meet Jallow Transporters — Birmingham-based freight specialists serving the West African diaspora with container shipping, air cargo, Moroccan tourism and preorders.">
@@ -125,8 +127,13 @@
       box-shadow: 0 1px 3px rgba(10, 30, 74, 0.04), 0 8px 32px rgba(0, 161, 92, 0.08);
       transition: box-shadow 0.4s var(--smooth);
     }
-    .nav-logo { height: 66px; width: auto; display: block; transition: transform 0.4s var(--smooth); }
-    @media (max-width: 768px) { .nav-logo { height: 54px; } }
+    .nav-logo { height: 56px; margin: 5px 0; width: auto; display: block; transition: transform 0.4s var(--smooth); }
+    @media (max-width: 768px) { .nav-logo { height: 42px; margin: 6px 0; } }
+
+    /* header logo sizes: the bar keeps its height (66 / 54 px) at every width */
+    @media (min-width: 769px) and (max-width: 1023.98px) { .nav-logo { height: 52px; margin: 7px 0; } }
+    @media (max-width: 389.98px) { .nav-logo { height: 36px; margin: 9px 0; } }
+    @media (max-width: 339.98px) { .nav-logo { height: 40px; margin: 7px 0; } }
 
     .nav-link {
       color: #1E1E1E; font-weight: 500; font-size: 0.9rem; letter-spacing: 0.02em;
@@ -263,10 +270,10 @@
 
     .footer { background: linear-gradient(180deg, #0A1E4A 0%, #04102E 100%); color: #C2CEE4; }
     .footer-lockup { display: flex; align-items: center; gap: 0.95rem; }
-    .footer-lockup img { height: 60px; width: auto; display: block; }
+    .footer-lockup img { height: 56px; width: auto; display: block; }
     @media (max-width: 480px) {
       .footer-lockup { gap: 0.8rem; }
-      .footer-lockup img { height: 52px; }
+      .footer-lockup img { height: 48px; }
     }
     .footer a { color: #C2CEE4; transition: color 0.3s var(--smooth); }
     .footer a:hover { color: #22C77E; }
@@ -372,8 +379,8 @@
     html.jt-menu-open .wa-btn, html.jt-menu-open .wa-popup, html.jt-menu-open .float-cart { visibility: hidden; }
 
     .mm-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 10px 6px; }
-    .mm-logo { display: inline-flex; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
-    .mm-logo img { width: 46px; height: 46px; display: block; }
+    .mm-logo { display: inline-flex; border-radius: 8px; -webkit-tap-highlight-color: transparent; }
+    .mm-logo img { width: auto; height: 40px; display: block; }
     .mm-logo:focus-visible { outline: 2px solid #00A15C; outline-offset: 3px; }
     .mm-close {
       width: 44px; height: 44px; border-radius: 14px; border: 0; cursor: pointer; color: #0A1E4A; background: #F4F0E8;
@@ -515,8 +522,8 @@
 
   <nav class="nav-bar nav-anim" id="navbar">
     <div class="max-w-7xl mx-auto px-5 lg:px-8 py-1.5 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-3" aria-label="Jallow Transporters home">
-        <img src="/brand_assets/jt-logo-2026.png" alt="Jallow Transporters" class="nav-logo">
+      <a href="/" class="flex items-center gap-3 shrink-0" aria-label="Jallow Transporters home">
+        <picture><source media="(max-width: 339.98px), (min-width: 768px) and (max-width: 1023.98px)" srcset="/brand_assets/jt-symbol.svg" width="107" height="56"><img src="/brand_assets/jt-logo-horizontal.svg" alt="Jallow Transporters" class="nav-logo" width="244" height="56"></picture>
       </a>
       <div class="hidden md:flex items-center gap-5 lg:gap-8">
         <a href="/" class="nav-link">Home</a>
@@ -544,7 +551,7 @@
   <div class="menu-backdrop" id="menu-backdrop"></div>
   <aside class="mobile-menu" id="mobile-menu" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="mm-head">
-      <a href="/" class="mm-logo" aria-label="Jallow Transporters home"><img src="/brand_assets/jt-logo-2026.png" alt="Jallow Transporters" width="46" height="46"></a>
+      <a href="/" class="mm-logo" aria-label="Jallow Transporters home"><img src="/brand_assets/jt-logo-horizontal.svg" alt="Jallow Transporters" width="174" height="40"></a>
       <button type="button" class="mm-close" id="mobile-close-btn" aria-label="Close menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
@@ -847,7 +854,7 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-white/5">
         <div class="md:col-span-2">
           <div class="footer-lockup mb-5">
-            <img src="/brand_assets/jt-monogram-light.png" alt="Jallow Transporters">
+            <img src="/brand_assets/jt-logo-horizontal-reverse.svg" alt="Jallow Transporters" width="244" height="56">
           </div>
           <p class="text-sm text-white/60 max-w-sm mb-5">
             UK-headquartered freight specialists serving the diaspora with sea and air cargo to
@@ -914,7 +921,7 @@
 
   <div class="wa-popup" id="wa-popup" role="dialog" aria-label="WhatsApp chat">
     <div class="wa-popup-header">
-      <div class="wa-popup-avatar"><img src="/brand_assets/jt-logo-2026.png" alt="JT"></div>
+      <div class="wa-popup-avatar"><img src="/brand_assets/jt-avatar.png" alt="JT"></div>
       <div class="flex-1">
         <p class="text-white font-semibold text-sm leading-tight">Jallow Transporters</p>
         <p class="text-white/80 text-xs">Typically replies within an hour</p>
