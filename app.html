@@ -641,8 +641,9 @@
     .get-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .get-tile { width: 56px; height: 56px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
     .get-tile svg { width: 28px; height: 28px; }
-    .get-tile-play { background: #0B0F19; }
-    .get-tile-ios { background: linear-gradient(135deg, #E4F4EC, #C3E8D5); color: #065C37; }
+    /* Both squares navy, like the site (the Play triangle keeps Google's colours) */
+    .get-tile-play, .get-tile-ios { background: linear-gradient(145deg, #12306B, #0A1E4A); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 18px -10px rgba(10, 30, 74, 0.55); }
+    .get-tile-ios { color: #FFFFFF; }
     .get-title { font-size: 1.4rem; color: #0A1E4A; }
     .get-sub { font-size: 0.88rem; color: #4A4A4A; line-height: 1.4; margin-top: 2px; }
     .get-steps { list-style: none; display: grid; gap: 0.9rem; margin-bottom: 1.75rem; }
