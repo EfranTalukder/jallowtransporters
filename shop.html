@@ -1043,6 +1043,8 @@
 
   <script src="/vendor/libphonenumber-max.js"></script>
   <script src="/form-checks.js"></script>
+  <!-- On a weak connection the file above can fail to load, and the form needs it: try once more before going on. -->
+  <script>window.JTForm || document.write('<script src="/form-checks.js?again=1"><\/script>');</script>
   <script>
     // ─────────────────────────────────────────────────────────────────────
     // JT Moroccan Gems shop — products, prices and stock come live from the

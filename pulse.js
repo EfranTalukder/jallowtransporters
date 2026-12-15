@@ -196,6 +196,8 @@
   }
 
   // ─── Files that didn't load, and the page's own code crashing ───
+  let fileMissing = false;
+  const noQuery = (u) => String(u).split('#')[0].split('?')[0];
   addEventListener('error', (e) => {
     try {
       const el = e.target;
@@ -203,8 +205,18 @@
         const url = el.src || el.href || '';
         let host = '';
         try { host = new URL(url, location.href).hostname; } catch (_) { return; }
-        if (OWN_HOST.test(host.replace(/^www\./, '')) || host === 'cdn.tailwindcss.com') {
-          problem({ t: 'res', u: url.split('?')[0], g: el.tagName === 'SCRIPT' ? 'script' : 'style' });
+        const g = el.tagName === 'SCRIPT' ? 'script' : 'style';
+        if (OWN_HOST.test(host.replace(/^www\./, ''))) {
+          fileMissing = true;
+          // Our own file: ask the server once more. Only a real answer (404, 500…) means the file is missing; if the
+          // file comes back fine, or the request can't get through at all, it was the visitor's internet or browser
+          // (an ad blocker, a crypto-wallet browser), which the website can't fix.
+          if (!realFetch) { problem({ t: 'res', u: noQuery(url), g }); return; }
+          realFetch(noQuery(url), { cache: 'no-store', credentials: 'omit' })
+            .then((r) => { if (!r.ok) problem({ t: 'res', u: noQuery(url), g, s: r.status }); }, () => {});
+        } else if (host === 'cdn.tailwindcss.com') {
+          fileMissing = true;
+          problem({ t: 'res', u: noQuery(url), g });
         }
         return;
       }
@@ -213,8 +225,14 @@
       // Only our own code: browser add-ons and other sites' scripts are not our problem.
       if (file && !(file.indexOf(location.origin) === 0)) return;
       if (!file && !e.error) return;
+      // Code a browser slips into the page (wallet browsers, add-ons) is reported against the page itself, on
+      // line 1. Ours never is: line 1 of every page is <!DOCTYPE html>.
+      if (file && (e.lineno || 0) <= 1 && noQuery(file) === noQuery(location.href)) return;
       const msg = String((e.error && e.error.message) || e.message || '');
       if (!msg || /^Script error/i.test(msg) || /ResizeObserver loop/i.test(msg)) return;
+      if (/\b(ethereum|web3|solana|tronWeb|phantom)\b/i.test(msg)) return;   // crypto-wallet browsers
+      // "X is not defined" right after one of our files failed to load is that same failure, already handled above.
+      if (fileMissing && /is not defined|Can't find variable/i.test(msg)) return;
       problem({ t: 'js', m: msg.slice(0, 300), f: file.replace(location.origin, ''), l: e.lineno || 0 });
     } catch (_) { /* never get in the way */ }
   }, true);
