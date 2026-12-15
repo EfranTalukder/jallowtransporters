@@ -192,20 +192,6 @@
       margin-right: 0.9rem; vertical-align: middle;
     }
 
-    /* ── Divider ── */
-    .section-divider {
-      display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem 0;
-    }
-    .divider-dot {
-      width: 8px; height: 8px; background: #00A15C; border-radius: 50%;
-      box-shadow: 0 0 0 4px rgba(0, 161, 92, 0.12);
-    }
-    .divider-line {
-      height: 1px; width: 80px;
-      background: linear-gradient(to right, transparent, #00A15C, transparent);
-      opacity: 0.6;
-    }
-
     /* ── Animations ── */
     @keyframes fade-up { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes fade-down { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
@@ -740,7 +726,6 @@
         background-position: center 60%;
       }
       .service-card .service-img { height: 200px; }
-      .section-divider { display: none; }
     }
 
     /* ── Mobile button refinements ── */
@@ -933,11 +918,6 @@
   <!-- ═══════════════ INTRO ═══════════════ -->
   <section class="py-20 lg:py-28 bg-cream">
     <div class="max-w-5xl mx-auto px-5 lg:px-8 text-center">
-      <div class="section-divider reveal">
-        <span class="divider-line"></span>
-        <span class="divider-dot"></span>
-        <span class="divider-line"></span>
-      </div>
       <p class="reveal text-[0.72rem] tracking-[0.22em] uppercase font-bold text-brand-dark mb-4">
         Jallow Transporters Ltd
       </p>
