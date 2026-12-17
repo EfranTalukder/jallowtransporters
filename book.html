@@ -782,6 +782,8 @@
     .nav-book:active { transform: scale(0.94); background: #007A46; }
     .nav-book:focus-visible { outline: 2px solid #0A1E4A; outline-offset: 2px; }
     @media (min-width: 768px) { .nav-book { display: none; } }
+    /* On this page it shows only off the Book tab (Track, Departures), where it switches to Book */
+    .nav-book.is-off { display: none; }
 
     .menu-backdrop {
       position: fixed; inset: 0; z-index: 9100; visibility: hidden; opacity: 0; pointer-events: none;
@@ -965,7 +967,7 @@
           <svg class="btn-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </a>
       </div>
-      <a href="/book.html" class="nav-book md:hidden">
+      <a href="/book.html" class="nav-book md:hidden is-off" id="navBook">
         Book
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
@@ -1713,6 +1715,8 @@
       // The menu marks where you are: Track on the tracking tab, Book (phone menu) otherwise.
       document.querySelectorAll('a[href="/track"].nav-link, #mobile-menu a[href="/track"]').forEach((a) => a.classList.toggle('active', name === 'track'));
       document.querySelectorAll('#mobile-menu a[href="/book.html"]').forEach((a) => a.classList.toggle('active', name !== 'track'));
+      // Already on the booking form: no header Book button (tapping it reloaded the page and lost the form).
+      $('navBook').classList.toggle('is-off', name === 'book');
       const h = HERO[name === 'track' ? 'track' : 'book'];
       if ($('heroKicker').textContent !== h.kicker) {
         $('heroKicker').textContent = h.kicker; $('heroTitle').innerHTML = h.title; $('heroSub').innerHTML = h.sub; document.title = h.page;
@@ -1731,6 +1735,12 @@
       if (name === 'track') myShipShown();
     }
     tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+    // Header Book button (phones, on Track or Departures): switch to the form, no reload.
+    $('navBook').addEventListener('click', (e) => {
+      e.preventDefault();
+      showTab('book');
+      window.scrollTo({ top: $('bookCard').getBoundingClientRect().top + window.scrollY - headerGap(), behavior: 'smooth' });
+    });
 
     // ───────────────────────────── Data ─────────────────────────────
     async function loadData() {
