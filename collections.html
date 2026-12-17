@@ -266,6 +266,8 @@
       .footer-lockup img { height: 48px; }
     }
     .footer a { color: #C2CEE4; transition: color 0.3s var(--smooth); }
+    /* Phones: footer link lists in two columns, so the footer isn't one very long list. */
+    @media (max-width: 767.98px) { .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.5rem; } .footer-links > li { margin-top: 0 !important; } }
     .footer a:hover { color: #22C77E; }
     .footer h4 {
       font-family: 'Montserrat', sans-serif; color: #FFFFFF; font-weight: 700;
@@ -719,8 +721,8 @@
 
   <footer class="footer pt-16 pb-8">
     <div class="max-w-7xl mx-auto px-5 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-white/5">
-        <div class="md:col-span-2">
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 gap-10 lg:gap-x-8 pb-10 border-b border-white/5">
+        <div class="md:col-span-3 lg:col-span-4">
           <div class="footer-lockup mb-5">
             <img src="/brand_assets/jt-logo-horizontal-reverse.svg" alt="Jallow Transporters" width="244" height="56">
           </div>
@@ -748,16 +750,13 @@
             <svg class="fa-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
           </a>
         </div>
-        <div>
+        <div class="lg:col-span-3">
           <h4>Explore</h4>
-          <ul class="space-y-3 text-sm">
+          <ul class="footer-links space-y-3 text-sm">
             <li><a href="/">Home</a></li>
             <li><a href="/about.html">About Us</a></li>
             <li><a href="/#services">Services</a></li>
             <li><a href="/#routes">Our Routes</a></li>
-            <li><a href="/shipping-to-gambia">Shipping to The Gambia</a></li>
-            <li><a href="/shipping-to-senegal">Shipping to Senegal</a></li>
-            <li><a href="/shipping-to-guinea">Shipping to Guinea</a></li>
             <li><a href="/book.html">Book Freight</a></li>
             <li data-col-link><a href="/collections">Collection List</a></li>
             <li><a href="/shop.html">Moroccan Gems Shop</a></li>
@@ -768,7 +767,15 @@
             <li><a href="/contact.html">Contact</a></li>
           </ul>
         </div>
-        <div>
+        <div class="lg:col-span-2">
+          <h4>Shipping to</h4>
+          <ul class="space-y-3 text-sm">
+            <li><a href="/shipping-to-gambia">The Gambia</a></li>
+            <li><a href="/shipping-to-senegal">Senegal</a></li>
+            <li><a href="/shipping-to-guinea">Guinea Conakry</a></li>
+          </ul>
+        </div>
+        <div class="lg:col-span-3">
           <h4>Get in Touch</h4>
           <ul class="space-y-3 text-sm text-white/70">
             <li class="flex items-start gap-2.5">
