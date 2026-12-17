@@ -1,6 +1,8 @@
 {
   "cleanUrls": true,
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "www.jallowtransporters.co.uk" }], "destination": "https://www.jallowtransporters.com/", "permanent": true },
+    { "source": "/", "has": [{ "type": "host", "value": "jallowtransporters.co.uk" }], "destination": "https://www.jallowtransporters.com/", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.jallowtransporters.co.uk" }], "destination": "https://www.jallowtransporters.com/:path*", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "jallowtransporters.co.uk" }], "destination": "https://www.jallowtransporters.com/:path*", "permanent": true }
   ],
