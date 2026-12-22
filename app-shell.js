@@ -397,6 +397,15 @@
   // would end that too soon (a blank page with just the menu for a moment). Not later: a change seen by a
   // MutationObserver is handled before the page is next painted.
   addStyle();
+  // iPhone (WebKit): the Tailwind CDN only adds classes it has not seen yet, and with the menu added this early
+  // WebKit left it with an almost empty style sheet for the whole page (desktop links showing, no spacing). Found in
+  // WebKit tests, December 2026; Chrome (Android) is not affected. Setting the config again makes Tailwind start
+  // fresh and read the whole page, once it is all there.
+  if (os === 'ios') {
+    document.addEventListener('DOMContentLoaded', () => {
+      try { if (window.tailwind && window.tailwind.config) window.tailwind.config = window.tailwind.config; } catch (_) { /* no Tailwind */ }
+    });
+  }
   const started = () => !!(document.body && (document.getElementById('navbar') || document.querySelector('.grain-overlay, #top-bar svg')));
   if (document.readyState !== 'loading' || started()) mount();
   else {
